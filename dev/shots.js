@@ -77,6 +77,13 @@ SHOTS.push(
   ['m390-ia-lancado-dark', { w: 390, h: 844, theme: 'dark', page: 'home', setup: async p => { await openNew(p); await p.evaluate(() => window.__mc.asRun({ image: { mime: 'image/jpeg', data: 'QUJD' } }, 'Lendo o comprovante…')); await sleep(700); } }],
   ['d1280-camera-dark', { w: 1280, h: 860, theme: 'dark', page: 'home', setup: async p => { await p.click('[data-act="homeCamera"]'); await sleep(1500); } }],
   ['m390-ai-tools-light', { w: 390, h: 844, theme: 'light', page: 'ai' }],
+  // 2.7.1: Novo lançamento no celular sem rolar (a tela do dono 444×854, Galaxy A 360×680, cartão e PC como era)
+  ['m444-novo-dono-dark', { w: 444, h: 854, theme: 'dark', page: 'home', setup: openNew }],
+  ['m444-novo-dono-light', { w: 444, h: 854, theme: 'light', page: 'home', setup: async p => { await openNew(p); await p.evaluate(() => document.querySelector('[data-act="txPay"][data-card]:not([data-card=""])').click()); await p.type('#tx-amount', '89,90'); await sleep(200); } }],
+  ['m444-novo-dono-cyber', { w: 444, h: 854, theme: 'cyber', page: 'home', setup: async p => { await openNew(p); await p.type('#tx-desc', 'Farmácia'); await sleep(500); } }],
+  ['m360x680-novo-light', { w: 360, h: 680, theme: 'light', page: 'home', setup: openNew }],
+  ['m360x680-novo-cyber', { w: 360, h: 680, theme: 'cyber', page: 'home', setup: async p => { await openNew(p); await p.evaluate(() => document.querySelector('[data-act="txType"][data-t="invest"]').click()); await sleep(150); } }],
+  ['m390-novo-editar-dark', { w: 390, h: 844, theme: 'dark', page: 'home', setup: async p => { await p.evaluate(() => { const M = window.__mc; const t = M.S.txs.find(x => x.type === 'card') || M.S.txs[0]; M.openTx(t.id); }); await sleep(400); } }],
   // 2.5: painel de clientes do dono (lista, filtros, folha do cliente e confirmação)
   ['m360-clientes-dark', { w: 360, h: 780, theme: 'dark', page: 'admin', full: true, setup: async () => { await sleep(300); } }],
   ['m390-clientes-light', { w: 390, h: 844, theme: 'light', page: 'admin', full: true, setup: async () => { await sleep(300); } }],

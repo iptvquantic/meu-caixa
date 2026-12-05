@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## 2.7.1 — 04/12/2026
+- Novo lançamento no celular: a folha inteira cabe na tela, sem precisar rolar. Lançar com IA, Entrada/Saída/Investir,
+  o valor, como pagou (e as parcelas no cartão), a categoria, a descrição, a data e o Salvar: as mesmas partes, na
+  mesma ordem, só mais juntas. No Lançar com IA, o título e "Foto não fica salva" ficam na mesma linha e, no celular
+  largo, os botões têm o ícone ao lado. "Pagou com" e "Data" ficaram sem o título em cima (os botões falam por si; o
+  leitor de tela continua lendo os dois) e Hoje, Ontem e o dia ficam numa linha só.
+- As categorias usam o espaço que sobra: nos celulares comuns aparecem 2 a 3 linhas, as mais usadas primeiro, e a
+  grade rola por dentro, com a última linha sumindo aos poucos para mostrar que tem mais. A categoria escolhida (ao
+  editar, pela descrição ou pela IA) fica sempre à vista na grade.
+- Celular muito baixo (menos de 700 px de tela útil): a folha ainda pode rolar um pouco, com o Salvar sempre à vista.
+  No PC, nada mudou.
+
 ## 2.7.0 — 07/11/2026
 - Cadastro sem depender de e-mail: o e-mail padrão do Supabase só chega para a equipe do projeto, então o cliente
   não recebia a confirmação. Agora a conta é criada já confirmada (função nova "conta") e a pessoa entra na hora.

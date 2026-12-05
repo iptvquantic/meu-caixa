@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-mc-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NoC1spHupWvIuaPEJWxnU74gDhNESq0hs/aKX9hS7hI=' 'sha256-myRfOApRbgNp/E5uVOF2IZ1p9ClY06KQr0io/JLWupU=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://jgqhtshcuyzytljkmmxd.supabase.co wss://jgqhtshcuyzytljkmmxd.supabase.co https://*.googleapis.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-67oNVHCf9ZM3APPZ/4ceI/F4DxqfKRNhUCzLl0AY1R8=' 'sha256-8mTG38fFkArkIFVOoVAJkQbfpdhAuFBD1Z+4qMGOteY=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://jgqhtshcuyzytljkmmxd.supabase.co wss://jgqhtshcuyzytljkmmxd.supabase.co https://*.googleapis.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c1215">
 <meta name="description" content="Meu Caixa: entradas, saídas, cartão e investimentos para autônomos e pequenos negócios. No celular e no PC.">
@@ -299,6 +299,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .ai-live .iconbtn svg.i,.composer .iconbtn svg.i{width:23px;height:23px}
 .ai-note{display:flex;align-items:center;gap:7px;margin-top:11px;font-size:12.5px;color:var(--muted);line-height:1.4}
 .ai-note svg.i{width:16px;height:16px;color:var(--in)}
+.ai-note .ai-note-s{display:none}
 .iconbtn.as-go{background:var(--accent);color:var(--on-accent)}
 .iconbtn.as-go[data-empty]{opacity:.5}
 .as-out:empty{display:none}
@@ -331,6 +332,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .cat[aria-pressed="true"]{border-color:var(--ic,var(--accent));background:color-mix(in srgb,var(--ic,var(--accent)) 10%,transparent);color:var(--text)}
 .cat span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cat.add{border:1px dashed var(--border-strong);color:var(--muted)}
+/* tem mais categorias abaixo: a última linha visível some aos poucos (sinal de que a grade rola) */
+.catgrid.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
 .hint{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-2);background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:10px;padding:9px 11px;margin-top:8px}
 .wa-steps{margin:0 0 12px;padding-left:20px;display:grid;gap:4px;font-size:13.5px;color:var(--text-2)}
 .wa-code{font-size:clamp(24px,7vw,30px);font-weight:800;letter-spacing:.08em;text-align:center;padding:12px 10px;margin:0 0 12px;border:1px dashed var(--border-strong);border-radius:var(--r-md);background:var(--surface-2);color:var(--accent-ink);overflow-wrap:anywhere}
@@ -345,6 +348,11 @@ a.btn{text-decoration:none}
 .newcat{display:flex;gap:8px;align-items:center;margin-top:8px}
 .newcat .input{flex:1}
 .datechips{display:flex;gap:6px;margin-bottom:6px}
+.tx-seg{margin-top:12px}
+.tx-inv{margin-bottom:14px}
+.tx-inst{align-items:end;margin-top:10px}
+.tx-inst>.field{margin:0;flex:0 0 120px}
+.tx-inst small{padding-bottom:10px}
 .pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
 .pickgrid button{height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;color:var(--text-2);border:1px solid transparent}
 .pickgrid button:hover{background:var(--surface-2)}
@@ -597,9 +605,84 @@ canvas{max-width:100%}
   .sheet-bg{align-items:flex-end;padding:0}
   .sheet{width:100%;max-height:94vh;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));animation:up .22s ease}
   .sheet::before{content:"";display:block;width:40px;height:4px;border-radius:9px;background:var(--border-strong);margin:0 auto 12px}
+  /* Novo lançamento: tudo numa tela, sem rolar. As mesmas partes, na mesma ordem, mais juntas; as categorias usam o
+     espaço que sobra (a grade rola por dentro). Tela pequena demais: a folha rola, com o Salvar sempre à vista */
+  .sheet.tx-sheet{display:flex;flex-direction:column;max-height:calc(100dvh - 16px);padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+  .sheet.tx-sheet>*,.sheet.tx-sheet::before{flex:none}
+  .sheet.tx-sheet::before{margin-bottom:8px}
+  .tx-sheet .sheet-h{margin-bottom:6px}
+  .tx-sheet .sheet-h h3{font-size:17px}
+  .tx-sheet .sheet-h .iconbtn{width:36px;height:36px}
+  /* Lançar com IA: título e "foto não fica salva" na mesma linha; botões e o campo de escrever logo abaixo */
+  .tx-sheet .ai-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;padding:9px 11px}
+  .tx-sheet .ai-card>*{grid-column:1/-1}
+  .tx-sheet .ai-top{grid-column:1;grid-row:1;align-items:center;gap:8px;margin-bottom:6px}
+  .tx-sheet .ai-top p,.tx-sheet .ai-kinds,.tx-sheet .ai-new{display:none}
+  .tx-sheet .ai-badge{width:24px;height:24px;border-radius:8px}
+  .tx-sheet .ai-badge svg.i{width:15px;height:15px}
+  .tx-sheet .ai-top h4{font-size:14.5px}
+  .tx-sheet .ai-btns{gap:6px}
+  .tx-sheet .ai-btn{min-height:48px;gap:3px;padding:5px 4px;font-size:12.5px}
+  .tx-sheet .ai-btn svg.i{width:20px;height:20px}
+  .tx-sheet .ai-live{min-height:48px}
+  .tx-sheet .ai-write{margin-top:6px}
+  .tx-sheet .ai-write input{padding:7px 0}
+  .tx-sheet .ai-write .iconbtn{width:36px;height:36px}
+  .tx-sheet .ai-note{grid-column:2;grid-row:1;margin:0 0 6px;font-size:12px;white-space:nowrap}
+  .tx-sheet .ai-note .ai-note-l{display:none}
+  .tx-sheet .ai-note .ai-note-s{display:inline}
+  .tx-sheet .as-out{margin-top:8px}
+  /* o cartão dourado já separa a IA do formulário: sem a linha "ou preencha você mesmo" */
+  .tx-sheet .or{display:none}
+  .tx-sheet .tx-seg{margin-top:10px}
+  .tx-sheet .seg button{padding:6px}
+  .tx-sheet .amount{margin:2px 0 6px;padding:2px 2px 4px}
+  .tx-sheet .amount input{font-size:34px}
+  .tx-sheet .amount .caret{height:30px}
+  .tx-sheet .field{gap:5px;margin-bottom:8px}
+  .tx-sheet .field>span{font-size:13px}
+  .tx-sheet .chip{padding:6px 12px}
+  .tx-sheet .tx-inv{margin-bottom:8px}
+  .tx-sheet .tx-inst{align-items:center;margin-top:6px}
+  .tx-sheet .tx-inst>.field{flex:0 0 auto;flex-direction:row;align-items:center;gap:8px}
+  .tx-sheet .tx-inst .select{width:auto;padding:7px 10px}
+  .tx-sheet .tx-inst small{padding:0;line-height:1.35}
+  .tx-sheet .tx-catfield{flex:1 1 auto;min-height:108px}
+  .tx-sheet #tx-newcat:empty{display:none}
+  .tx-sheet .catgrid{flex:1 1 auto;min-height:0;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+  .tx-sheet .cat{gap:4px;padding:6px 2px;font-size:12px;line-height:1.15;border-radius:12px}
+  .tx-sheet .cat .ico.sm{width:34px;height:34px;border-radius:10px;font-size:19px}
+  .tx-sheet .cat .ico.sm svg.i{width:19px;height:19px}
+  .tx-sheet .input{padding:9px 12px}
+  /* "Pagou com" e "Data" falam por si (PIX/cartões; Hoje/Ontem/dia): o título fica só para o leitor de tela */
+  .tx-sheet .tx-payfield>span,.tx-sheet .tx-datefield>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .tx-sheet .tx-datefield{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;column-gap:6px}
+  .tx-sheet .tx-datefield .datechips{display:contents}
+  .tx-sheet .sheet-actions{margin:0 0 calc(-12px - env(safe-area-inset-bottom,0px));padding:8px 0 calc(12px + env(safe-area-inset-bottom,0px));bottom:calc(-12px - env(safe-area-inset-bottom,0px))}
+  .tx-sheet .sheet-actions .btn{padding:10px 16px}
   .panel{padding:16px}
   .stat b{font-size:19px}
   .toast{bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom,0px))}
+}
+/* Novo lançamento: celular largo (botões da IA com o ícone ao lado) e celular baixo (tudo um pouco mais junto) */
+@media (min-width:420px) and (max-width:899px){
+  .tx-sheet .ai-btn{flex-direction:row;min-height:42px;gap:7px}
+}
+@media (max-width:899px) and (max-height:760px){
+  .sheet.tx-sheet{padding-top:8px}
+  .sheet.tx-sheet::before{margin-bottom:6px}
+  .tx-sheet .sheet-h{margin-bottom:4px}
+  .tx-sheet .ai-btn,.tx-sheet .ai-live{min-height:46px}
+  .tx-sheet .tx-seg{margin-top:8px}
+  .tx-sheet .amount input{font-size:30px}
+  .tx-sheet .amount .caret{height:26px}
+  .tx-sheet .field{margin-bottom:6px}
+  .tx-sheet .input{padding:8px 12px}
+  .tx-sheet .tx-catfield{min-height:100px}
+  .tx-sheet .cat{gap:3px;padding:5px 2px}
+  .tx-sheet .cat .ico.sm{width:30px;height:30px;border-radius:9px;font-size:17px}
+  .tx-sheet .cat .ico.sm svg.i{width:17px;height:17px}
+  .tx-sheet .sheet-actions{padding-top:6px}
 }
 @media (max-width:380px){.stats{grid-template-columns:1fr 1fr}.receipt{padding:18px 16px 28px}}
 @media (max-width:420px){.mtable{font-size:13px}.mtable th,.mtable td{padding-left:4px;padding-right:4px}}
@@ -684,7 +767,7 @@ canvas{max-width:100%}
 // Fontes sem travar a abertura (internet lenta ou sem internet)
 for (const l of document.querySelectorAll('link[data-font]')) { if (l.sheet) l.media = 'all'; else l.addEventListener('load', () => { l.media = 'all'; }); }
 window.MC_CONFIG = {
-  version: '2.7.0',
+  version: '2.7.1',
   supabaseUrl: 'https://jgqhtshcuyzytljkmmxd.supabase.co',
   supabaseKey: 'sb_publishable_2M8clHFA_KiAnaFpfJuaDw_lbUc4n_c',
   aiFunction: 'ai',
@@ -3007,18 +3090,22 @@ function openTx(id, prefill, o = {}) {
   const html = `${sheetHead('tx-title', t ? 'Editar lançamento' : prefill && prefill.recurring_id ? (prefill.type === 'in' ? 'Confirmar recebimento' : 'Confirmar pagamento') : 'Novo lançamento')}
     ${withAI ? `<section class="ai-card" aria-labelledby="as-title">${aiTop('as-title')}
       <div id="as-row">${asRowHTML()}</div>
-      <p class="ai-note">${ico('shield-check')}A foto é lida na hora e descartada: não fica salva.</p>
+      <p class="ai-note">${ico('shield-check')}<span class="ai-note-l">A foto é lida na hora e descartada: não fica salva.</span><span class="ai-note-s">Foto não fica salva</span></p>
       <div class="as-out" id="as-out" aria-live="polite"></div></section>
     <div class="or"><span>ou preencha você mesmo</span></div>` : ''}
-    <div class="seg" id="tx-seg" role="group" aria-label="Tipo" style="margin-top:12px"></div>
+    <div class="seg tx-seg" id="tx-seg" role="group" aria-label="Tipo"></div>
     <label class="amount" id="tx-amount-wrap"><span>R$</span><input id="tx-amount" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor" value="${esc(TX.amountText)}" ${t || touchFirst() || (withAI && o.write) ? '' : 'data-autofocus'}><i class="caret" aria-hidden="true"></i></label>
     <div id="tx-pay"></div>
-    <div class="field"><span id="tx-cat-label">Categoria</span><div class="catgrid" id="tx-cats" role="group" aria-labelledby="tx-cat-label"></div><div id="tx-newcat"></div></div>
+    <div class="field tx-catfield"><span id="tx-cat-label">Categoria</span><div class="catgrid" id="tx-cats" role="group" aria-labelledby="tx-cat-label"></div><div id="tx-newcat"></div></div>
     <label class="field"><span>Descrição (opcional)</span><input class="input" id="tx-desc" maxlength="140" value="${esc(TX.description)}" placeholder="Ex.: Drogasil, cliente João, conta de luz" autocomplete="off"></label>
     <div id="tx-hint"></div>
-    <div class="field"><span>Data</span><div class="datechips"><button class="chip" data-act="txDate" data-d="0">Hoje</button><button class="chip" data-act="txDate" data-d="1">Ontem</button></div><input class="input" id="tx-date" type="date" value="${esc(TX.date)}" aria-label="Data do lançamento"></div>
+    <div class="field tx-datefield"><span>Data</span><div class="datechips"><button class="chip" data-act="txDate" data-d="0">Hoje</button><button class="chip" data-act="txDate" data-d="1">Ontem</button></div><input class="input" id="tx-date" type="date" value="${esc(TX.date)}" aria-label="Data do lançamento"></div>
     <div class="sheet-actions">${t ? `<button class="btn danger" data-act="txDelete">${ico('trash-2')}Excluir</button>` : `<button class="btn" data-act="closeSheet">Cancelar</button>`}<button class="btn primary" data-act="txSave" id="tx-save">${ico('check')}Salvar</button></div>`;
-  openSheet(html, 'tx-title');
+  // tx-sheet: no celular a folha cabe na tela sem rolar (as categorias usam o espaço que sobra)
+  openSheet(html, 'tx-title').classList.add('tx-sheet');
+  const grid = $('#tx-cats');
+  grid.addEventListener('scroll', catMore, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(catMore).observe(grid);
   updTxAll();
   if (withAI && o.write) $('#as-text')?.focus({ preventScroll: true }); // ainda dentro do toque: o teclado do celular abre
   AS.focus = false;
@@ -3034,7 +3121,7 @@ function updTxSeg() {
 function updTxPay() {
   const el = $('#tx-pay');
   if (TX.type === 'invest') {
-    el.innerHTML = `<div class="seg" role="group" aria-label="Movimento" style="margin-bottom:14px"><button data-act="txInv" data-k="aporte" data-tone="invest" aria-pressed="${TX.invest_kind !== 'resgate'}">Aporte (guardei)</button><button data-act="txInv" data-k="resgate" data-tone="invest" aria-pressed="${TX.invest_kind === 'resgate'}">Resgate (tirei)</button></div>`;
+    el.innerHTML = `<div class="seg tx-inv" role="group" aria-label="Movimento"><button data-act="txInv" data-k="aporte" data-tone="invest" aria-pressed="${TX.invest_kind !== 'resgate'}">Aporte (guardei)</button><button data-act="txInv" data-k="resgate" data-tone="invest" aria-pressed="${TX.invest_kind === 'resgate'}">Resgate (tirei)</button></div>`;
     return;
   }
   if (TX.type === 'in') { el.innerHTML = ''; return; }
@@ -3046,9 +3133,9 @@ function updTxPay() {
   if (TX.type === 'card') {
     const opts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24];
     if (!opts.includes(TX.installments)) opts.push(TX.installments);
-    inst = `<div class="row" style="align-items:end;margin-top:10px"><label class="field" style="margin:0;flex:0 0 120px"><span>Parcelas</span><select class="select" id="tx-inst">${opts.sort((a, b) => a - b).map(n => `<option value="${n}"${n === TX.installments ? ' selected' : ''}>${n === 1 ? 'À vista' : n + 'x'}</option>`).join('')}</select></label><small class="c-muted" id="tx-inst-info" style="padding-bottom:10px"></small></div>`;
+    inst = `<div class="row tx-inst"><label class="field"><span>Parcelas</span><select class="select" id="tx-inst">${opts.sort((a, b) => a - b).map(n => `<option value="${n}"${n === TX.installments ? ' selected' : ''}>${n === 1 ? 'À vista' : n + 'x'}</option>`).join('')}</select></label><small class="c-muted" id="tx-inst-info"></small></div>`;
   }
-  el.innerHTML = `<div class="field"><span>Pagou com</span><div class="chips">${chips}</div>${inst}</div>`;
+  el.innerHTML = `<div class="field tx-payfield"><span id="tx-pay-label">Pagou com</span><div class="chips" role="group" aria-labelledby="tx-pay-label">${chips}</div>${inst}</div>`;
   updInstInfo();
 }
 function updInstInfo() {
@@ -3064,7 +3151,19 @@ function updTxCats() {
   if (TX.category_id && S.catMap[TX.category_id]?.kind !== kind) TX.category_id = null;
   $('#tx-cats').innerHTML = list.map(c => `<button class="cat" data-act="txCat" data-id="${esc(c.id)}" aria-pressed="${TX.category_id === c.id}"${safeColor(c.color) ? ` style="--ic:${c.color}"` : ''}>${tile(c.icon, c.color, 'sm')}<span>${esc(c.name)}</span></button>`).join('')
     + `<button class="cat add" data-act="txNewCat">${tile('i:plus', '#94a3b8', 'sm')}<span>Nova</span></button>`;
+  // depois do quadro: a dica da descrição pode entrar logo em seguida e encolher a grade
+  requestAnimationFrame(() => { revealCat(); catMore(); });
 }
+// a categoria escolhida (ao editar, pela descrição ou pela IA) fica à vista na grade, sem rolar a folha
+function revealCat() {
+  const g = $('#tx-cats'), b = g && g.querySelector('[aria-pressed="true"]');
+  if (!b || g.scrollHeight <= g.clientHeight) return;
+  const gr = g.getBoundingClientRect(), br = b.getBoundingClientRect();
+  if (br.top < gr.top) g.scrollTop -= gr.top - br.top + 4;
+  else if (br.bottom > gr.bottom) g.scrollTop += br.bottom - gr.bottom + 4;
+}
+// sinal de "tem mais categorias abaixo" enquanto a grade não chegou ao fim
+function catMore() { const g = $('#tx-cats'); if (g) g.classList.toggle('more', g.scrollTop + g.clientHeight < g.scrollHeight - 2); }
 function updDateChips() {
   const d = $('#tx-date').value, t = todayISO(), y = isoOf(new Date(Date.now() - 864e5));
   $$('[data-act="txDate"]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.d === '0' ? d === t : d === y) ? 'true' : 'false'));
